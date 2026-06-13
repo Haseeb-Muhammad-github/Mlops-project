@@ -1,0 +1,154 @@
+name: MLOps CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+
+  # ── Job 1: Lint ─────────────────────────────────────────────────────────────
+  lint:
+    name: Lint (flake8)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install flake8
+        run: pip install flake8
+
+      - name: Run flake8
+        run: |
+          flake8 ingestion/ model/ serving/ exporter/ \
+            --max-line-length=120 \
+            --exclude=__pycache__,*.pyc \
+            --ignore=E501,W503,E221,E241,E402,F401
+
+  # ── Job 2: Test ─────────────────────────────────────────────────────────────
+  test:
+    name: Unit Tests (pytest)
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: pytest tests/ -v --tb=short
+
+  # ── Job 3: Build & Push Docker Image ────────────────────────────────────────
+  build:
+    name: Build & Push Docker Image
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/mlops-project:latest
+            ${{ secrets.DOCKER_USERNAME }}/mlops-project:${{ github.sha }}
+
+  # ── Job 4: Deploy to EC2 (only serving + ingestion) ─────────────────────────
+  deploy:
+    name: Deploy to EC2
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_KEY }}
+          script: |
+            set -e
+
+            export SLACK_WEBHOOK_URL="${{ secrets.SLACK_WEBHOOK_URL }}"
+            IMAGE="${{ secrets.DOCKER_USERNAME }}/mlops-project:latest"
+
+            # Write EC2-only docker-compose (serving + ingestion only)
+            cat << 'EOF' | sed 's/^            //' > ~/docker-compose.yml
+            version: "3.8"
+
+            services:
+
+              mlops-project:
+                image: haseebmuhammad/mlops-project:latest
+                container_name: mlops-project
+                restart: unless-stopped
+                ports:
+                  - "8000:8000"
+                environment:
+                  - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-https://example.invalid}
+                volumes:
+                  - mlops_data:/app/data
+                  - mlops_model:/app/model
+                networks:
+                  - mlops
+
+              mlops-ingestion:
+                image: haseebmuhammad/mlops-project:latest
+                container_name: mlops-ingestion
+                restart: unless-stopped
+                command: python -m ingestion.ingestion
+                ports:
+                  - "8001:8001"
+                environment:
+                  - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-https://example.invalid}
+                  - DATA_PATH=/app/data/records.csv
+                volumes:
+                  - mlops_data:/app/data
+                  - mlops_model:/app/model
+                networks:
+                  - mlops
+
+            volumes:
+              mlops_data:
+              mlops_model:
+
+            networks:
+              mlops:
+                driver: bridge
+            EOF
+
+            # Pull the latest image
+            docker pull "$IMAGE"
+
+            # Stop old containers and start fresh
+            docker compose -f ~/docker-compose.yml down 2>/dev/null || true
+            docker compose -f ~/docker-compose.yml up -d
+
+            # Verify containers started correctly
+            sleep 5
+            curl -f http://localhost:8000/health
+            docker ps
+            echo "EC2 deployment successful (serving + ingestion)!"

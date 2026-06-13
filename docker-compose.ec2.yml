@@ -1,0 +1,40 @@
+
+services:
+
+  mlops-project:
+    image: haseebmuhammad/mlops-project:latest
+    container_name: mlops-project
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-https://example.invalid}
+    volumes:
+      - mlops_data:/app/data
+      - mlops_model:/app/model
+    networks:
+      - mlops
+
+  mlops-ingestion:
+    image: haseebmuhammad/mlops-project:latest
+    container_name: mlops-ingestion
+    restart: unless-stopped
+    command: python -m ingestion.ingestion
+    ports:
+      - "8001:8001"
+    environment:
+      - SLACK_WEBHOOK_URL=${SLACK_WEBHOOK_URL:-https://example.invalid}
+      - DATA_PATH=/app/data/records.csv
+    volumes:
+      - mlops_data:/app/data
+      - mlops_model:/app/model
+    networks:
+      - mlops
+
+volumes:
+  mlops_data:
+  mlops_model:
+
+networks:
+  mlops:
+    driver: bridge

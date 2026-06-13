@@ -1,0 +1,33 @@
+2026-05-22 12:25:40,574 [INFO] ============================================================
+2026-05-22 12:25:40,574 [INFO] [train] Starting training — version=1
+2026-05-22 12:25:40,575 [INFO] [train] Target accuracy: 0.80 | max_iter: 10
+2026-05-22 12:25:40,575 [INFO] [train] Loading data from data/records.csv
+2026-05-22 12:25:40,577 [INFO] [train] Raw rows: 50, columns: ['feature_0', 'feature_1', 'label']
+2026-05-22 12:25:40,577 [INFO] [train] Rows after dropna: 50
+2026-05-22 12:25:40,579 [INFO] [train] Features (2): ['feature_0', 'feature_1']
+2026-05-22 12:25:40,579 [INFO] [train] Label distribution: {1: 25, 0: 25}
+2026-05-22 12:25:41,126 [INFO] [train] iter=0  val_accuracy=0.9000
+2026-05-22 12:25:41,126 [INFO] [train] Target accuracy reached — stopping early at iter 0.
+2026-05-22 12:25:41,246 [INFO] [train] Saved model artifact: model/model_v1.pkl
+2026-05-22 12:25:41,247 [INFO] [train] Saved metadata: model/model_v1_meta.json
+2026-05-22 12:25:41,247 [INFO] [train] model_accuracy metric set to 0.9000
+2026-05-22 12:25:41,247 [INFO] ============================================================
+2026-05-22 12:29:09,432 [INFO] Running retrain_trigger standalone test ...
+2026-05-22 12:29:09,527 [INFO] [retrain] Current model: model/model_v1.pkl  accuracy=0.9000
+2026-05-22 12:29:09,527 [WARNING] [retrain] Retraining triggered! Reasons: accuracy=0.7000 < 0.8
+2026-05-22 12:29:09,528 [INFO] [retrain] Training model version 2 on data/records.csv ...
+2026-05-22 12:29:09,528 [INFO] ============================================================
+2026-05-22 12:29:09,528 [INFO] [train] Starting training — version=2
+2026-05-22 12:29:09,528 [INFO] [train] Target accuracy: 0.80 | max_iter: 10
+2026-05-22 12:29:09,528 [INFO] [train] Loading data from data/records.csv
+2026-05-22 12:29:09,530 [INFO] [train] Raw rows: 50, columns: ['feature_0', 'feature_1', 'label']
+2026-05-22 12:29:09,531 [INFO] [train] Rows after dropna: 50
+2026-05-22 12:29:09,532 [INFO] [train] Features (2): ['feature_0', 'feature_1']
+2026-05-22 12:29:09,533 [INFO] [train] Label distribution: {1: 25, 0: 25}
+2026-05-22 12:29:10,082 [INFO] [train] iter=0  val_accuracy=0.9000
+2026-05-22 12:29:10,082 [INFO] [train] Target accuracy reached — stopping early at iter 0.
+2026-05-22 12:29:10,183 [INFO] [train] Saved model artifact: model/model_v2.pkl
+2026-05-22 12:29:10,184 [INFO] [train] Saved metadata: model/model_v2_meta.json
+2026-05-22 12:29:10,184 [INFO] [train] model_accuracy metric set to 0.9000
+2026-05-22 12:29:10,184 [INFO] ============================================================
+2026-05-22 12:29:10,902 [INFO] [retrain] Retrain complete — v2  accuracy=0.9000

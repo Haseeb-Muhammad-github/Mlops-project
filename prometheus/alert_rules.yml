@@ -1,0 +1,73 @@
+groups:
+  - name: mlops_alerts
+    rules:
+
+      # 1. Data source returned 503
+      - alert: DataLakeUnavailable
+        expr: increase(datalake_unavailable_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Data source returned 503"
+          description: "Data source returned 503. Check API availability."
+
+      # 2. Feature added to schema
+      - alert: FeatureAdded
+        expr: increase(feature_added_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: info
+        annotations:
+          summary: "New feature detected in schema"
+          description: "New feature detected in schema. Retraining may be required."
+
+      # 3. Feature removed from schema
+      - alert: FeatureRemoved
+        expr: increase(feature_removed_total[1m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feature dropped from schema"
+          description: "Feature dropped from schema. Verify pipeline compatibility."
+
+      # 4. Distribution drift detected
+      - alert: DistributionDriftDetected
+        expr: distribution_drift_detected == 1
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Distribution drift detected"
+          description: "Data distribution drift detected. Model may be stale."
+
+      # 5. Feature-level drift detected
+      - alert: FeatureDriftDetected
+        expr: distribution_drift_detected > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Feature-level drift detected"
+          description: "Feature-level drift flagged. Investigate upstream data."
+
+      # 6. High response latency
+      - alert: HighResponseLatency
+        expr: histogram_quantile(0.95, rate(response_delay_seconds_bucket[1m])) > 1.0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "P95 response latency exceeded 1 second"
+          description: "P95 response latency exceeded 1 second."
+
+      # 7. Low model accuracy
+      - alert: LowModelAccuracy
+        expr: model_accuracy < 0.80
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Model accuracy dropped below threshold"
+          description: "Model accuracy dropped below threshold. Auto-retraining triggered."
