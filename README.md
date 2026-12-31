@@ -8,7 +8,7 @@ An enterprise-ready, production-grade MLOps pipeline featuring continuous data i
 
 ## 👥 Student & Course Information
 * **Student Name:** Haseeb Muhammad
-* **Roll Number:** *(Please fill in your roll number here)*
+* **Roll Number:**
 * **Course:** Machine Learning Operations (MLOps) — Spring 2026 Course Project
 * **Institution:** National University of Computing and Emerging Sciences (FAST-NUCES), Islamabad
 * **Github Repository:** [NUCES-ISB/course-project-Haseeb-Muhammad-github](https://github.com/NUCES-ISB/course-project-Haseeb-Muhammad-github)
