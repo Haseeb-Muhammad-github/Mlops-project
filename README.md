@@ -12,7 +12,7 @@ An enterprise-ready, production-grade MLOps pipeline featuring continuous data i
 * **Course:** Machine Learning Operations (MLOps) — Spring 2026 Course Project
 * **Institution:** National University of Computing and Emerging Sciences (FAST-NUCES), Islamabad
 * **Github Repository:** [NUCES-ISB/course-project-Haseeb-Muhammad-github](https://github.com/NUCES-ISB/course-project-Haseeb-Muhammad-github)
-* **Demo Video Link:** *(Please paste your 3-5 minute demo recording link here)*
+
 
 ---
 
